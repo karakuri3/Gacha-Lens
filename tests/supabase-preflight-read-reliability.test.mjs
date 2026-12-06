@@ -135,6 +135,21 @@ test("rollout throttle history capacity follows the reviewed one-run policy", as
   assert.equal(optionsSeen[2].params.finished_at, "gte.2026-08-15T12:00:00.000Z");
 });
 
+test("rollout throttle history capacity covers the reviewed 24-run bounded policy", async () => {
+  const optionsSeen = [];
+  const store = await readAutomaticDurableRunStore({ task: "market", stage: "market-bounded", maxRunsPer24Hours: 24, now: new Date("2026-08-16T12:00:00Z") }, {
+    fetchRowsLimitedImpl: async (_table, options) => {
+      optionsSeen.push(options);
+      if (options.operationName === "ingestion_runs.completed_history") return limited([], 60);
+      return limited([], options.maxRows);
+    },
+  });
+  assert.equal(store.available, true);
+  assert.equal(optionsSeen[2].maxRows, 24);
+  assert.equal(store.report.rollout_history.max_rows, 24);
+  assert.equal(store.report.rollout_history.complete_for_decision, true);
+});
+
 for (const maxRunsPer24Hours of [1, 2, 5]) {
   test(`rollout history cannot bypass a future ${maxRunsPer24Hours}-run daily budget`, async () => {
     const now = new Date("2026-08-16T12:00:00Z");
@@ -181,7 +196,7 @@ test("a policy above the supported rollout history capacity fails closed before 
   const store = await readAutomaticDurableRunStore({
     task: "market",
     stage: "market-bounded",
-    maxRunsPer24Hours: 6,
+    maxRunsPer24Hours: 33,
   }, {
     fetchRowsLimitedImpl: async () => { reads += 1; return limited([], 1); },
   });
@@ -411,7 +426,7 @@ test("bounded read contract keeps automatic preflight limits fixed", () => {
     running_max_rows: 100,
     completed_history_max_rows: 60,
     circuit_breaker_required_eligible_runs: 6,
-    rollout_history_supported_max_rows: 5,
+    rollout_history_supported_max_rows: 32,
     snapshot_request_concurrency: 1,
     timeout_ms: 5_000,
     max_attempts: 3,
