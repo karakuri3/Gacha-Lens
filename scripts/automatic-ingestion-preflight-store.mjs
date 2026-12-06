@@ -9,7 +9,10 @@ export const AUTOMATIC_PREFLIGHT_READ_CONTRACT = Object.freeze({
   running_max_rows: 100,
   completed_history_max_rows: 60,
   circuit_breaker_required_eligible_runs: 6,
-  rollout_history_supported_max_rows: 5,
+  // Must stay >= the largest policy max_runs_per_24_hours (market-bounded's
+  // reviewed bounded-write throttle contract is 24). Sized at 32 for headroom;
+  // still below the sibling 60/100-row bounded reads in this same contract.
+  rollout_history_supported_max_rows: 32,
   snapshot_request_concurrency: 1,
   timeout_ms: SUPABASE_READ_RELIABILITY_CONTRACT.timeout_ms,
   max_attempts: SUPABASE_READ_RELIABILITY_CONTRACT.max_attempts,
