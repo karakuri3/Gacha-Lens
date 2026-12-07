@@ -116,8 +116,8 @@ test("metadata empty-month check stays bounded and does not rescan the full arch
   const start = schedulePage.indexOf("export async function generateMetadata");
   const end = schedulePage.indexOf("export default async function SchedulePage", start);
   const source = schedulePage.slice(start, end);
-  assert.match(source, /getParentSeriesSchedulePage/);
-  assert.match(source, /pageSize: 1/);
-  assert.match(source, /metadataPage\.total === 0/);
+  assert.match(source, /getParentSeriesScheduleMonthCount/);
+  assert.match(source, /monthTotal === 0/);
+  assert.doesNotMatch(source, /getParentSeriesSchedulePage/);
   assert.doesNotMatch(source, /getParentSeriesScheduleMonths/);
 });

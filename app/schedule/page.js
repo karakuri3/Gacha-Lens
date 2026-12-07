@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import ProductImage from "@/components/ProductImage";
-import { getParentSeriesSchedulePage, getParentSeriesScheduleMonths } from "@/lib/series";
+import { getParentSeriesSchedulePage, getParentSeriesScheduleMonthCount, getParentSeriesScheduleMonths } from "@/lib/series";
 import { seriesHref } from "@/lib/variant-url";
 import {
   formatCatalogMonth,
@@ -33,15 +33,11 @@ export async function generateMetadata({ searchParams }) {
   const currentMonth = currentScheduleMonth();
   const month = normalizeCatalogMonth(params?.month) || currentMonth;
   const page = normalizeSchedulePage(params?.page);
-  const metadataPage = await getParentSeriesSchedulePage({
-    month,
-    page: 1,
-    pageSize: 1,
-  });
+  const monthTotal = await getParentSeriesScheduleMonthCount({ month });
   const hasUnknownParams = Object.keys(params || {}).some((key) => !allowedParams.has(key));
   const invalidMonth = Boolean(params?.month) && !normalizeCatalogMonth(params.month);
   const invalidPage = !isCanonicalSchedulePageValue(params?.page);
-  const emptyMonth = metadataPage.total === 0;
+  const emptyMonth = monthTotal === 0;
   const suffix = page > 1 ? `（${page}ページ目）` : "";
   return buildPageMetadata({
     title: `${formatCatalogMonth(month)}のガチャ新作・発売情報${suffix} | Gacha Lens`,
