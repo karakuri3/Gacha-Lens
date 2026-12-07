@@ -22,8 +22,8 @@ import { formatYen } from "@/lib/domain/public-display-clean";
 import { compareScheduleItems, releaseTiming } from "@/lib/domain/release-precision";
 import { buildPageMetadata } from "@/lib/site-metadata";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const dynamic = "force-static";
+export const revalidate = 300;
 
 const weeks = ["第1週", "第2週", "第3週", "第4週", "第5週", "第6週"];
 const allowedParams = new Set(["month", "page"]);
